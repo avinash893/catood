@@ -1,0 +1,10 @@
+/* VideoChatPage — zero padding so the Omegle layout fills the full viewport */
+.videochat-page {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+

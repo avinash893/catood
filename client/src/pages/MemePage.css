@@ -1,0 +1,361 @@
+.meme-page {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.meme-page h2 {
+  text-align: center;
+  color: var(--primary-dark);
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.meme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.meme-card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  padding: 1rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.meme-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+.meme-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 15px;
+  margin-bottom: 1rem;
+}
+
+.caption {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: var(--text-color);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  justify-content: center;
+}
+
+.tags span {
+  background: var(--primary-light);
+  color: white;
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.votes {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.vote-count {
+  font-weight: 800;
+  color: var(--primary-dark);
+  font-size: 1.2rem;
+}
+
+.meme-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: auto;
+}
+
+.meme-actions button {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='dark'] .meme-actions button {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.meme-actions .vote-up-btn:hover { background: #d4edda; color: #155724; }
+.meme-actions .vote-down-btn:hover { background: #f8d7da; color: #721c24; }
+.meme-actions .download-btn:hover { background: #fff3cd; color: #856404; }
+.meme-actions .delete-btn:hover { background: #dc3545; color: white; }
+
+/* Upload Card */
+.upload-card {
+  border: 3px dashed var(--primary-light);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 400px;
+}
+
+.upload-card:hover {
+  background: rgba(var(--primary-light), 0.05);
+  border-color: var(--primary-dark);
+}
+
+.upload-icon {
+  font-size: 4rem;
+  color: var(--primary-light);
+}
+
+/* Popups */
+.upload-popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.popup-content {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 500px;
+  padding: 2.5rem;
+  border-radius: 30px;
+  box-shadow: var(--shadow-lg);
+}
+
+.popup-content h3 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  color: var(--primary-dark);
+}
+
+.popup-content input {
+  width: 100%;
+  padding: 1rem;
+  margin-bottom: 1.2rem;
+  border-radius: 15px;
+  border: 2px solid rgba(0,0,0,0.1);
+  background: transparent;
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+[data-theme='dark'] .popup-content input {
+  border-color: rgba(255,255,255,0.1);
+}
+
+.popup-content input:focus {
+  border-color: var(--primary-light);
+  outline: none;
+}
+
+.upload-btn {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: white;
+  border-radius: 15px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.cancel-btn {
+  width: 100%;
+  padding: 1rem;
+  background: transparent;
+  color: var(--text-color);
+  opacity: 0.6;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .meme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Search Bar styling */
+.search-bar-container {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.search-bar-container input {
+  flex: 1;
+  padding: 0.8rem 1.2rem;
+  border-radius: 25px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-size: 1rem;
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  transition: var(--transition);
+}
+
+[data-theme='dark'] .search-bar-container input {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.search-bar-container input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 10px rgba(var(--primary-light), 0.2);
+}
+
+.search-bar-container button {
+  padding: 0.8rem 1.6rem;
+  border-radius: 25px;
+  font-weight: 700;
+  transition: var(--transition);
+}
+
+.search-bar-container .search-btn {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.search-bar-container .search-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.search-bar-container .clear-btn {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-color);
+}
+
+[data-theme='dark'] .search-bar-container .clear-btn {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Pagination Controls */
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.page-btn {
+  padding: 0.8rem 1.5rem;
+  border-radius: 25px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: var(--transition);
+}
+
+[data-theme='dark'] .page-btn {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.page-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: white;
+  transform: translateY(-2px);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 1.1rem;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+/* Meme Card ID badge */
+.meme-id-badge {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-color);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.8rem;
+  width: fit-content;
+  opacity: 0.8;
+}
+
+[data-theme='dark'] .meme-id-badge {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Image wrapper for blur effect */
+.meme-card-img-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.meme-card-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin-bottom: 0 !important; /* override default */
+}
+
+/* Pixelated rendering for degraded canvas images */
+.pixelated-degraded {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(1.05) brightness(0.95);
+}
+
+
+
+/* User Points Badge */
+.user-points-badge {
+  display: inline-block;
+  font-size: 1.1rem;
+  background: rgba(255, 224, 102, 0.2);
+  color: #d4a373;
+  padding: 0.4rem 1rem;
+  border-radius: 25px;
+  margin-left: 1rem;
+  vertical-align: middle;
+  border: 1.5px solid #d4a373;
+}
+
+[data-theme='dark'] .user-points-badge {
+  background: rgba(255, 224, 102, 0.1);
+}

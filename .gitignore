@@ -1,0 +1,22 @@
+# Dependency directories
+**/node_modules/
+
+# Build outputs
+client/dist/
+
+# Local env files
+**/.env
+**/.env.local
+**/.env.development
+**/.env.production
+
+# Secrets / Certs
+server/cert.pem
+server/key.pem
+server/firebase-service-account.json
+
+# IDE / Editor config
+.vscode/
+.idea/
+.qodo/
+.DS_Store

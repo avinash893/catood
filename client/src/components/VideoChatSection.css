@@ -1,0 +1,1715 @@
+/* ==========================================
+   VIDEO CHAT SECTION — BASE
+=========================================== */
+.videochat-section {
+  padding: 0;
+  text-align: center;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.videochat-section h2 {
+  color: var(--primary-dark);
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Error message — floating toast, does NOT push layout */
+.error-message {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  max-width: 90vw;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(231, 76, 60, 0.45);
+  animation: toastSlideIn 0.3s ease;
+  pointer-events: none;
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ==========================================
+   START BUTTON
+=========================================== */
+.start-btn {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  font-size: 1.4rem;
+  padding: 1.4rem 3.5rem;
+  border-radius: 50px;
+  box-shadow: 0 8px 24px rgba(46, 204, 113, 0.4);
+  transition: var(--transition);
+}
+
+.start-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 12px 30px rgba(46, 204, 113, 0.5);
+}
+
+/* ==========================================
+   VIDEO WRAPPER
+=========================================== */
+.video-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 1400px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ==========================================
+   SCOREBOARD
+=========================================== */
+.scoreboard {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: var(--card-bg);
+  padding: 0.5rem 2rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  animation: fadeInDown 0.35s ease;
+  /* Never affects layout flow */
+  pointer-events: none;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.score-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+
+.score-chip span {
+  color: var(--text-color);
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.score-chip strong {
+  font-size: 1.8rem;
+  font-family: var(--primary-font);
+  color: var(--primary-dark);
+  min-width: 1.5ch;
+  text-align: center;
+}
+
+.score-chip-divider {
+  font-size: 1.4rem;
+  opacity: 0.6;
+}
+
+/* ==========================================
+   VIDEO CONTAINER
+=========================================== */
+.video-container {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.video-box {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  background: #121215;
+  border: 3px solid #282830;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+
+.video-box.active {
+  border-color: var(--primary-dark);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 25px rgba(255, 111, 177, 0.35);
+}
+
+.video-element {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  z-index: 6;
+}
+
+.video-element.active {
+  opacity: 1;
+}
+
+.video-label {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  color: white;
+  padding: 0.5rem 1.1rem;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.4px;
+  z-index: 8;
+  letter-spacing: 0.4px;
+}
+
+/* ==========================================
+   VIDEO CONTROLS
+=========================================== */
+.video-controls {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.videochat-button {
+  padding: 1rem 2.2rem;
+  font-size: 1rem;
+  font-weight: 800;
+  border-radius: 50px;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+.next-btn {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: white;
+}
+
+.next-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-lg);
+}
+
+.next-btn:disabled {
+  background: #bdc3c7;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.end-btn {
+  background: transparent;
+  color: var(--text-color);
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .end-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.end-btn:hover {
+  background: #e74c3c;
+  color: white;
+  border-color: #e74c3c;
+}
+
+/* ==========================================
+   MOCK BUTTON
+=========================================== */
+.mock-btn {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  color: white;
+  font-size: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.mock-btn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  animation: mockShimmer 2.5s infinite;
+}
+
+@keyframes mockShimmer {
+  0% { transform: translateX(-100%) rotate(0deg); }
+  100% { transform: translateX(100%) rotate(0deg); }
+}
+
+.mock-btn:hover:not(:disabled) {
+  transform: scale(1.06);
+  box-shadow: 0 8px 24px rgba(243, 156, 18, 0.45);
+}
+
+.mock-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   MOCK OVERLAY — base
+=========================================== */
+.mock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  border-radius: 20px;
+  padding: 1rem;
+  animation: overlayFadeIn 0.3s ease;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Dark blurred backdrop */
+.mock-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  border-radius: inherit;
+}
+
+.mock-popup {
+  position: relative;
+  z-index: 1;
+  background: var(--card-bg);
+  border-radius: 30px;
+  padding: 2.5rem;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  animation: popupSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popupSlideUp {
+  from { opacity: 0; transform: scale(0.85) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.mock-popup h3 {
+  font-size: 1.6rem;
+  color: var(--primary-dark);
+  margin-bottom: 0.8rem;
+}
+
+.mock-popup p {
+  color: var(--text-color);
+  opacity: 0.75;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+/* ==========================================
+   INCOMING POPUP
+=========================================== */
+.mock-popup-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  animation: swordShake 0.5s ease infinite alternate;
+}
+
+@keyframes swordShake {
+  from { transform: rotate(-8deg); }
+  to   { transform: rotate(8deg); }
+}
+
+.mock-popup-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.8rem;
+  flex-wrap: wrap;
+}
+
+.mock-accept-btn {
+  flex: 1;
+  padding: 0.9rem;
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  border-radius: 15px;
+  font-weight: 800;
+  font-size: 1rem;
+  min-width: 130px;
+  transition: var(--transition);
+}
+
+.mock-accept-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+}
+
+.mock-decline-btn {
+  flex: 1;
+  padding: 0.9rem;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-color);
+  border-radius: 15px;
+  font-weight: 700;
+  font-size: 1rem;
+  min-width: 100px;
+}
+
+[data-theme='dark'] .mock-decline-btn {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================
+   REQUESTING POPUP
+=========================================== */
+.mock-spinner {
+  width: 56px;
+  height: 56px;
+  border: 5px solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--primary-dark);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+
+[data-theme='dark'] .mock-spinner {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--primary-light);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.mock-cancel-btn {
+  margin-top: 1.5rem;
+  padding: 0.7rem 2rem;
+  background: transparent;
+  color: var(--text-color);
+  opacity: 0.6;
+  border-radius: 15px;
+  font-weight: 600;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* ==========================================
+   COUNTDOWN OVERLAY
+=========================================== */
+.countdown-overlay::before {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.countdown-popup {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.countdown-label {
+  color: white !important;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 1 !important;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+
+.countdown-number {
+  font-family: var(--primary-font);
+  font-size: 10rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  animation: countPulse 1s ease-out;
+}
+
+@keyframes countPulse {
+  0%   { transform: scale(1.5); opacity: 0; }
+  50%  { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.countdown-hint {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 1rem;
+  margin-top: 1.5rem;
+  opacity: 1 !important;
+}
+
+/* ==========================================
+   SCAN OVERLAY
+=========================================== */
+.scan-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.scan-animation {
+  font-size: 4rem;
+  animation: scanBob 0.6s ease infinite alternate;
+}
+
+@keyframes scanBob {
+  from { transform: translateY(-5px); }
+  to   { transform: translateY(5px); }
+}
+
+.scan-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+[data-theme='dark'] .scan-bar {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.scan-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+  border-radius: 10px;
+  animation: scanFill 1.5s ease-in-out infinite;
+}
+
+@keyframes scanFill {
+  0%   { width: 0%; }
+  50%  { width: 90%; }
+  100% { width: 100%; }
+}
+
+/* ==========================================
+   RESULT OVERLAY
+=========================================== */
+.result-popup {
+  max-width: 480px;
+}
+
+.result-banner {
+  margin-bottom: 1.5rem;
+}
+
+.result-trophy {
+  font-size: 4rem;
+  animation: trophyBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes trophyBounce {
+  from { transform: scale(0) rotate(-20deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+
+.result-banner h2 {
+  font-size: 2.5rem;
+  font-family: var(--primary-font);
+  color: var(--primary-dark);
+  margin-top: 0.3rem;
+}
+
+.score-cards {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  justify-content: center;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+.score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 20px;
+  padding: 1.2rem 2rem;
+  gap: 0.3rem;
+  border: 3px solid transparent;
+  transition: var(--transition);
+  min-width: 110px;
+}
+
+[data-theme='dark'] .score-card {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.score-card.winner {
+  border-color: #f1c40f;
+  background: rgba(241, 196, 15, 0.08);
+  transform: scale(1.08);
+  box-shadow: 0 4px 20px rgba(241, 196, 15, 0.3);
+}
+
+.score-label {
+  font-size: 0.85rem;
+  opacity: 0.65;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.score-value {
+  font-size: 3rem;
+  font-family: var(--primary-font);
+  font-weight: 900;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+
+.score-max {
+  font-size: 0.9rem;
+  opacity: 0.5;
+}
+
+.score-vs {
+  font-size: 1.4rem;
+  font-weight: 900;
+  opacity: 0.4;
+  font-family: var(--primary-font);
+}
+
+.result-hint {
+  font-size: 0.8rem;
+  opacity: 0.45;
+  margin-top: 0.5rem;
+}
+
+/* ==========================================
+   RESPONSIVE
+=========================================== */
+@media (max-width: 768px) {
+  .videochat-section {
+    padding: 0;
+  }
+
+  .videochat-section h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Stacked videos on mobile with a compact width */
+  .video-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* video-box sizing for mobile is handled by the ometv 900px query */
+
+
+  /* Scale down HUD bezel elements for smaller boxes */
+  .camera-hud {
+    padding: 8px;
+  }
+
+  .camera-led {
+    top: 6px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .hud-corners {
+    inset: 8px;
+    border-radius: 10px;
+  }
+
+  .hud-corners::before,
+  .hud-corners::after {
+    width: 8px;
+    height: 8px;
+  }
+
+  .video-label {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.6rem;
+    bottom: 8px;
+    left: 8px;
+    border-radius: 8px;
+  }
+
+  .skeleton-avatar {
+    font-size: 2.2rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .skeleton-text {
+    font-size: 0.75rem;
+  }
+
+  /* Horizontal controls row to save vertical space */
+  .video-controls {
+    flex-direction: row !important;
+    justify-content: center;
+    width: 100%;
+    max-width: 300px !important;
+    gap: 0.4rem;
+  }
+
+  .videochat-button {
+    flex: 1;
+    width: auto !important;
+    padding: 0.7rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 20px;
+  }
+
+  .start-btn {
+    font-size: 1.1rem;
+    padding: 1.1rem 2.5rem;
+    width: auto !important;
+    flex: none;
+  }
+
+  .countdown-number {
+    font-size: 5rem;
+  }
+
+  .score-cards {
+    gap: 0.6rem;
+  }
+
+  .score-card {
+    padding: 0.8rem 1.2rem;
+    min-width: 80px;
+  }
+
+  .score-value {
+    font-size: 2rem;
+  }
+
+  /* Compact Chat Panel on Mobile */
+  .chat-panel {
+    width: 100%;
+    max-width: 300px;
+    border-width: 2px;
+    border-radius: 20px;
+  }
+
+  .chat-header {
+    padding: 0.5rem 1rem;
+  }
+
+  .chat-header h3 {
+    font-size: 0.95rem;
+  }
+
+  .chat-messages {
+    min-height: 100px;
+    max-height: 130px;
+    padding: 0.6rem 0.8rem;
+    gap: 0.5rem;
+  }
+
+  .chat-message-bubble {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 14px;
+  }
+
+  .chat-input-area {
+    padding: 0.5rem;
+  }
+
+  .chat-input-area input {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .chat-send-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.82rem;
+  }
+
+  /* Compact Scoreboard */
+  .scoreboard {
+    padding: 0.4rem 1.2rem;
+    gap: 0.8rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .score-chip strong {
+    font-size: 1.3rem;
+  }
+
+  .score-chip span {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .mock-popup {
+    padding: 1.5rem 1rem;
+  }
+
+  .countdown-number {
+    font-size: 4rem;
+  }
+
+  .result-banner h2 {
+    font-size: 1.5rem;
+  }
+}
+
+/* ==========================================
+   SKELETON LOADING BOXES FOR VIDEO FEEDS
+=========================================== */
+.video-skeleton {
+  position: absolute;
+  inset: 0;
+  background: #1a1a1f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  color: rgba(255, 255, 255, 0.75);
+  overflow: hidden;
+}
+
+.skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-avatar {
+  font-size: 3.2rem;
+  margin-bottom: 0.8rem;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.skeleton-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  animation: pulseOpacity 1.5s ease-in-out infinite;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulseOpacity {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================
+   CAMERA BEZEL HUD & LED INDICATOR STYLES
+=========================================== */
+.camera-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  padding: 16px;
+}
+
+.camera-led {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3e3e4a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.camera-led.active {
+  background: #00ff66;
+  box-shadow: 0 0 10px #00ff66, 0 0 20px #00ff66, inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.hud-corners {
+  position: absolute;
+  inset: 16px;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.hud-corners::before,
+.hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-style: solid;
+  transition: all 0.4s ease;
+}
+
+/* top-left corner */
+.hud-corners::before {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+
+/* bottom-right corner */
+.hud-corners::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+}
+
+/* Active glowing corner frames */
+.video-box.active .hud-corners::before,
+.video-box.active .hud-corners::after {
+  border-color: rgba(255, 255, 255, 0.4);
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.3));
+}
+
+/* ==========================================
+   SCORE CARD BREAKDOWN LAYOUT
+=========================================== */
+.score-breakdown {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.8rem;
+  font-size: 0.82rem;
+  width: 100%;
+  text-align: left;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.2px;
+}
+
+.breakdown-item strong {
+  color: #fff;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 6px;
+  min-width: 2.5ch;
+  text-align: center;
+}
+
+/* ==========================================
+   TRY TO MOCK BADGE PROMPT
+=========================================== */
+.mock-prompt-wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.try-mock-badge {
+  background: linear-gradient(135deg, var(--primary-dark), #e74c3c);
+  color: white;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.35);
+  animation: pulseScale 2s infinite ease-in-out;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+@keyframes pulseScale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ==========================================
+   MOCK BATTLE ACTIVE TIME PERIOD
+=========================================== */
+.video-box.battle-active {
+  border-color: #e74c3c !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 30px rgba(231, 76, 60, 0.55) !important;
+  animation: borderBreathe 1.5s infinite ease-in-out;
+}
+
+@keyframes borderBreathe {
+  0%, 100% { border-color: #e74c3c; }
+  50% { border-color: #f39c12; }
+}
+
+.battle-timer-capsule {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: linear-gradient(135deg, #e74c3c, #f39c12);
+  color: white;
+  padding: 0.6rem 1.6rem;
+  border-radius: 50px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  animation: bounceIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.battle-timer-icon {
+  display: inline-block;
+  animation: spin 1.2s infinite linear;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes bounceIn {
+  from { opacity: 0; transform: translate(-50%, -20px) scale(0.8); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* ==========================================
+   OMEGLE-STYLE GRID LAYOUT
+=========================================== */
+
+/* 
+  Omegle layout: 
+  - Remote video: large, left side (flex: 2 / ~65%)
+  - Right sidebar: local cam (small) + chat fills rest (flex: 1 / ~35%)
+  - No max-width caps that shrink cams; just use viewport width
+  - Chat input always pinned to bottom of sidebar
+*/
+
+.ometv-layout {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 1280px;
+  align-items: stretch;
+  /* Fill all available height from parent flex chain */
+  flex: 1;
+  min-height: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+
+/* LEFT column — remote video (large) */
+.ometv-column.left-column {
+  flex: 2 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Remote video box — width capped so 4:3 gives a proper square-ish shape */
+.ometv-column.left-column .video-box.remote-video-box {
+  width: 100%;
+  max-width: 780px;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+}
+
+/* RIGHT column — local cam + chat */
+.ometv-column.right-column {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+/* Local video box — fixed 4:3 aspect, never shrinks below */
+.ometv-column.right-column .video-box.local-video-box {
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  border-radius: 14px;
+}
+
+/* Generic .video-box — override large max-width */
+.ometv-column .video-box {
+  max-width: 100%;
+  border-radius: 16px;
+}
+
+/* Override base .video-box max-width for this layout */
+.ometv-layout .video-box {
+  max-width: 100%;
+}
+
+/* Audio Volume container under remote preview */
+.remote-volume-container {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .remote-volume-container {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.remote-volume-slider {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] .remote-volume-slider {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.remote-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4ebd89;
+  cursor: pointer;
+}
+
+/* Controls row — below remote video */
+.ometv-controls {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.ometv-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 0.7rem 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  white-space: nowrap;
+}
+
+.ometv-btn.start-btn, .ometv-btn.next-btn {
+  background: #4ebd89;
+  color: white;
+  box-shadow: 0 4px 0 #3b9e70;
+}
+
+.ometv-btn.start-btn:hover, .ometv-btn.next-btn:hover {
+  background: #43ab7b;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #3b9e70;
+}
+
+.ometv-btn.stop-btn {
+  background: #e8a590;
+  color: white;
+  box-shadow: 0 4px 0 #c2836f;
+}
+
+.ometv-btn.stop-btn:hover {
+  background: #da9580;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c2836f;
+}
+
+.ometv-btn.mock-btn {
+  background: #f39c12;
+  color: white;
+  box-shadow: 0 4px 0 #c87f0a;
+}
+
+.ometv-btn.mock-btn:hover {
+  background: #e67e22;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #c87f0a;
+}
+
+.ometv-btn.info-btn {
+  background: #fdfdfd;
+  color: #555;
+  border: 1px solid #ddd;
+  box-shadow: 0 3px 0 #e0e0e0;
+  cursor: default;
+  font-size: 0.82rem;
+}
+
+[data-theme='dark'] .ometv-btn.info-btn {
+  background: #2b2b35;
+  color: #ccc;
+  border-color: #444;
+  box-shadow: 0 3px 0 #1e1e24;
+}
+
+/* ---- Chat Panel (right column, fills remaining height) ---- */
+.ometv-chat-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 3px solid #282830;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  /* Critical: flex: 1 makes it fill all leftover height in right column */
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+[data-theme='light'] .ometv-chat-panel {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.ometv-disclaimer {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-color);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+[data-theme='light'] .ometv-disclaimer {
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+.disclaimer-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.ometv-disclaimer p {
+  margin: 0;
+}
+
+.rules-link {
+  color: #3498db;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Message area — fills all remaining panel height */
+.ometv-chat-messages {
+  flex: 1 1 0;
+  padding: 0.75rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.chat-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 0.85rem;
+  color: var(--text-color);
+  opacity: 0.5;
+  font-style: italic;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Chat bubble overrides */
+.ometv-chat-messages .chat-message-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.ometv-chat-messages .chat-message-wrapper.sent {
+  justify-content: flex-end;
+}
+
+.ometv-chat-messages .chat-message-wrapper.received {
+  justify-content: flex-start;
+}
+
+.ometv-chat-messages .chat-message-bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  word-break: break-word;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.ometv-chat-messages .chat-message-wrapper.sent .chat-message-bubble {
+  background: #4ebd89;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.ometv-chat-messages .chat-message-wrapper.received .chat-message-bubble {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-color);
+  border-bottom-left-radius: 4px;
+}
+
+[data-theme='dark'] .ometv-chat-messages .chat-message-wrapper.received .chat-message-bubble {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Chat input — always pinned to bottom of panel */
+.ometv-chat-input-area {
+  padding: 0.6rem;
+  background: rgba(0, 0, 0, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+[data-theme='light'] .ometv-chat-input-area {
+  background: rgba(0, 0, 0, 0.02);
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+.ometv-chat-input-area input {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: 20px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+[data-theme='dark'] .ometv-chat-input-area input {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ometv-chat-input-area input:focus {
+  border-color: #4ebd89;
+  box-shadow: 0 0 0 2px rgba(78, 189, 137, 0.2);
+}
+
+.ometv-chat-input-area input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   MOBILE — FULL-SCREEN OVERLAY LAYOUT
+   Remote video fills viewport. Chat, controls,
+   and PIP local camera overlay on top.
+=========================================== */
+/* ==========================================
+   MOBILE — SPLIT-SCREEN LAYOUT
+   Top half: Remote video (fill width).
+   Bottom half: Divided into 2 columns:
+     - Left column: Local video PIP (rectangle).
+     - Right column: Chat panel.
+=========================================== */
+@media (max-width: 900px) {
+
+  /* Force full viewport height, lock scroll when video chat is active */
+  body.video-chat-active {
+    overflow: hidden !important;
+    position: fixed;
+    width: 100%;
+    height: 100dvh;
+  }
+
+  body.video-chat-active #root,
+  body.video-chat-active .app,
+  body.video-chat-active .main-content,
+  body.video-chat-active .videochat-page {
+    height: 100dvh;
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Hide header & footer to maximize camera space */
+  body.video-chat-active .header,
+  body.video-chat-active .footer {
+    display: none !important;
+  }
+
+  .videochat-section {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+  }
+
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0.4rem;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ometv-layout {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 0.4rem;
+    padding: 0;
+    padding-bottom: 54px; /* Space for the bottom controls bar */
+  }
+
+  /* LEFT COLUMN — Top half: Remote Video */
+  .ometv-column.left-column {
+    height: calc(50% - 0.2rem);
+    width: 100%;
+    max-width: none;
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ometv-column.left-column .video-box.remote-video-box {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 16px;
+    border: 2px solid #282830;
+    aspect-ratio: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Camera HUD hidden for clean full screen */
+  .ometv-column.left-column .video-box.remote-video-box .camera-hud {
+    display: none;
+  }
+
+  /* Controls row absolute positioned at the very bottom of the screen */
+  .ometv-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 50px;
+    z-index: 10;
+    background: var(--card-bg);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  [data-theme='dark'] .ometv-controls {
+    background: var(--card-bg);
+    border-top-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .ometv-btn {
+    flex: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 8px;
+    box-shadow: none !important;
+  }
+
+  /* Hide Country / I am info buttons to save space */
+  .ometv-btn.info-btn {
+    display: none !important;
+  }
+
+  /* RIGHT COLUMN — Bottom half: Divided side-by-side */
+  .ometv-column.right-column {
+    height: calc(50% - 0.2rem);
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    display: flex;
+    flex-direction: row; /* Split screen side-by-side */
+    gap: 0.4rem;
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Local video (Left side of bottom half) */
+  .ometv-column.right-column .video-box.local-video-box {
+    flex: 1;
+    width: 50%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto; /* Fits container */
+    border-radius: 16px;
+    border: 2px solid #282830;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    position: relative;
+    margin: 0;
+    float: none;
+  }
+
+  [data-theme='light'] .ometv-column.right-column .video-box.local-video-box {
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .ometv-column.right-column .video-box.local-video-box .camera-hud {
+    display: none;
+  }
+
+  /* Chat Panel (Right side of bottom half) */
+  .ometv-chat-panel {
+    flex: 1;
+    width: 50%;
+    height: 100%;
+    border-radius: 16px;
+    border: 2px solid #282830;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    overflow: hidden;
+  }
+
+  [data-theme='light'] .ometv-chat-panel {
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  /* Hide disclaimer to save space */
+  .ometv-disclaimer {
+    display: none !important;
+  }
+
+  .ometv-chat-messages {
+    flex: 1;
+    padding: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .ometv-chat-messages .chat-message-bubble {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+  }
+
+  .chat-empty-state {
+    color: var(--text-color) !important;
+    opacity: 0.5;
+    font-size: 0.75rem;
+  }
+
+  /* Input area in bottom chat panel */
+  .ometv-chat-input-area {
+    padding: 5px;
+    background: rgba(0, 0, 0, 0.02);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme='dark'] .ometv-chat-input-area {
+    background: rgba(255, 255, 255, 0.02);
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .ometv-chat-input-area input {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: var(--card-bg);
+    color: var(--text-color);
+    outline: none;
+  }
+
+  [data-theme='dark'] .ometv-chat-input-area input {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .ometv-chat-input-area input:focus {
+    border-color: #4ebd89;
+    box-shadow: 0 0 0 2px rgba(78, 189, 137, 0.2);
+  }
+
+  /* Floating Scoreboard centered at top of remote video */
+  .scoreboard {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%) !important;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 12px;
+    border-radius: 20px;
+    gap: 0.6rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    animation: fadeInDownMobile 0.35s ease;
+  }
+
+  .score-chip span {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+  }
+
+  .score-chip strong {
+    color: #fff;
+    font-size: 1.1rem;
+  }
+
+  .score-chip-divider {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+  }
+
+  /* Battle timer floating below scoreboard */
+  .battle-timer-capsule {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%) !important;
+    z-index: 10;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    animation: bounceInMobile 0.3s ease;
+  }
+
+  /* Toast notification position for mobile */
+  .error-message {
+    top: 15px;
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 390px) {
+  .ometv-controls {
+    max-width: 280px;
+  }
+}
+
+@keyframes fadeInDownMobile {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes bounceInMobile {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+
+
+

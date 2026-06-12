@@ -1,0 +1,113 @@
+.merchandise-section {
+  padding: 4rem 2rem;
+  background: var(--bg-color);
+}
+
+.merchandise-section h2 {
+  text-align: center;
+  color: var(--primary-dark);
+  font-size: 2.5rem;
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+.merchandise-section h2::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 5px;
+  background: var(--primary-light);
+  border-radius: 10px;
+}
+
+.merchandise-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2.5rem;
+  max-width: 1200px;
+  margin: 0 auto 3rem auto;
+}
+
+.merch-card {
+  padding: 1.5rem !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.merch-img-wrapper {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background: #f0f0f0;
+}
+
+.merch-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: var(--transition);
+}
+
+.merch-card:hover .merch-img-wrapper img {
+  transform: scale(1.1);
+}
+
+.merch-info h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+  color: var(--text-color);
+}
+
+.price {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 1.5rem;
+}
+
+.buy-btn {
+  display: inline-block;
+  width: 100%;
+  padding: 1rem;
+  background: #ff9900; /* Amazon Orange */
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 50px;
+  transition: var(--transition);
+  box-shadow: 0 4px 10px rgba(255, 153, 0, 0.3);
+}
+
+.buy-btn:hover {
+  background: #e68a00;
+  transform: scale(1.02);
+  box-shadow: 0 6px 15px rgba(255, 153, 0, 0.4);
+}
+
+.view-all-btn-container {
+  display: flex;
+  justify-content: center;
+}
+
+.view-all-btn {
+  padding: 1rem 2.5rem;
+  background: var(--card-bg);
+  color: var(--primary-dark);
+  border: 2px solid var(--primary-light);
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: var(--transition);
+}
+
+.view-all-btn:hover {
+  background: var(--primary-light);
+  color: white;
+}

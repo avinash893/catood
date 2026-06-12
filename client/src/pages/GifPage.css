@@ -1,0 +1,89 @@
+.gif-page {
+  padding-bottom: 4rem;
+}
+
+.gif-hero {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  color: white;
+  border-radius: 0 0 50px 50px;
+  margin-bottom: 3rem;
+  box-shadow: var(--shadow-md);
+}
+
+.gif-hero h1 {
+  font-size: 3rem;
+  margin-bottom: 0.7rem;
+}
+
+.gif-hero p {
+  font-size: 1.1rem;
+  opacity: 0.88;
+}
+
+.gif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.gif-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+
+.gif-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+.gif-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.gif-title {
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--text-color);
+  opacity: 0.7;
+  text-transform: capitalize;
+}
+
+.gif-empty {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: var(--text-color);
+  opacity: 0.6;
+  font-size: 1.1rem;
+}
+
+.gif-empty code {
+  background: rgba(0,0,0,0.06);
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+[data-theme='dark'] .gif-empty code {
+  background: rgba(255,255,255,0.06);
+}
+
+@media (max-width: 768px) {
+  .gif-hero h1 { font-size: 2rem; }
+  .gif-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+    padding: 0 1rem;
+  }
+}

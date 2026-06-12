@@ -1,0 +1,310 @@
+/* ==========================================
+   CONSENT OVERLAY
+=========================================== */
+.consent-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 0 0;
+}
+
+@media (min-width: 640px) {
+  .consent-overlay {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+
+.consent-overlay.fade-in {
+  animation: consentFadeIn 0.4s ease forwards;
+}
+
+.consent-overlay.fade-out {
+  animation: consentFadeOut 0.35s ease forwards;
+}
+
+@keyframes consentFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes consentFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ==========================================
+   CONSENT CARD
+=========================================== */
+.consent-card {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 600px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.3);
+  padding: 2rem 2rem 2.5rem;
+  animation: cardSlideUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  scrollbar-width: thin;
+}
+
+@media (min-width: 640px) {
+  .consent-card {
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 2.5rem;
+    animation: cardPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes cardSlideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes cardPopIn {
+  from { transform: scale(0.88); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+/* ==========================================
+   HEADER
+=========================================== */
+.consent-header {
+  text-align: center;
+  margin-bottom: 1.8rem;
+}
+
+.consent-logo {
+  font-family: var(--primary-font);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.consent-header h2 {
+  font-size: 1.75rem;
+  color: var(--text-color);
+  margin-bottom: 0.4rem;
+}
+
+.consent-subtitle {
+  color: var(--text-color);
+  opacity: 0.6;
+  font-size: 0.95rem;
+}
+
+/* ==========================================
+   SECTIONS
+=========================================== */
+.consent-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1.8rem;
+}
+
+.consent-section {
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  padding: 1.2rem;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+[data-theme='dark'] .consent-section {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.consent-section.face-section.enabled {
+  border-color: var(--primary-light);
+  background: rgba(255, 158, 194, 0.05);
+}
+
+.consent-section-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.consent-section-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.consent-section-top > div {
+  flex: 1;
+}
+
+.consent-section h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.35rem;
+}
+
+.consent-section p {
+  font-size: 0.87rem;
+  color: var(--text-color);
+  opacity: 0.65;
+  line-height: 1.5;
+}
+
+.consent-points {
+  list-style: none;
+  margin-top: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.consent-points li {
+  font-size: 0.82rem;
+  color: var(--text-color);
+  opacity: 0.75;
+  padding-left: 0.2rem;
+}
+
+.consent-badge {
+  flex-shrink: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.consent-badge.always-on {
+  background: rgba(46, 204, 113, 0.12);
+  color: #27ae60;
+}
+
+/* ==========================================
+   TOGGLE SWITCH
+=========================================== */
+.consent-toggle {
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  margin-top: 0.2rem;
+}
+
+.consent-toggle input {
+  display: none;
+}
+
+.toggle-track {
+  width: 50px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 14px;
+  position: relative;
+  transition: background 0.3s ease;
+  display: block;
+}
+
+[data-theme='dark'] .toggle-track {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.consent-toggle input:checked + .toggle-track {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.consent-toggle input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(22px);
+}
+
+/* ==========================================
+   ACTIONS
+=========================================== */
+.consent-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.consent-btn-primary {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: white;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: var(--transition);
+  box-shadow: 0 4px 16px rgba(255, 111, 177, 0.35);
+}
+
+.consent-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 111, 177, 0.45);
+}
+
+.consent-btn-secondary {
+  width: 100%;
+  padding: 0.85rem;
+  background: transparent;
+  color: var(--text-color);
+  border-radius: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.55;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  transition: var(--transition);
+}
+
+[data-theme='dark'] .consent-btn-secondary {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.consent-btn-secondary:hover {
+  opacity: 0.9;
+}
+
+.consent-footer-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-color);
+  opacity: 0.4;
+  margin-top: 1.2rem;
+}
+
+/* ==========================================
+   RESPONSIVE
+=========================================== */
+@media (max-width: 480px) {
+  .consent-card {
+    padding: 1.5rem 1.3rem 2rem;
+  }
+
+  .consent-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .consent-section-top {
+    flex-wrap: wrap;
+  }
+}
