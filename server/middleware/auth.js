@@ -11,15 +11,30 @@ const SERVICE_ACCOUNT_PATH = path.join(
 
 // Initialize Firebase Admin ONLY ONCE
 if (!admin.apps.length) {
-  const serviceAccount = JSON.parse(
-    fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf-8")
-  );
+  let serviceAccount = null;
 
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    try {
+      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    } catch (err) {
+      console.error("❌ Failed to parse FIREBASE_SERVICE_ACCOUNT env variable:", err.message);
+    }
+  } else if (fs.existsSync(SERVICE_ACCOUNT_PATH)) {
+    try {
+      serviceAccount = JSON.parse(fs.readFileSync(SERVICE_ACCOUNT_PATH, "utf-8"));
+    } catch (err) {
+      console.error("❌ Failed to read or parse local firebase-service-account.json:", err.message);
+    }
+  }
 
-  console.log("✅ Firebase Admin initialized");
+  if (serviceAccount) {
+    admin.initializeApp({
+      credential: admin.credential.cert(serviceAccount),
+    });
+    console.log("✅ Firebase Admin initialized");
+  } else {
+    console.error("❌ Firebase Admin NOT initialized: No service account credentials found!");
+  }
 }
 
 // 🔐 VERIFY TOKEN (DEFAULT EXPORT)
