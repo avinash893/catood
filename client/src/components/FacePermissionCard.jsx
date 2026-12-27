@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
+import { saveFaceBaseline } from "../utils/vibeProfile";
 import "./FacePermissionCard.css";
 
 const FACE_PERM_KEY = "catood_face_permission";
@@ -80,6 +81,28 @@ export default function FacePermissionCard({ onDone }) {
     const tickMs = 40;
     const totalTicks = step.duration / tickMs;
     let tick = 0;
+
+    // On centre step, capture a real on-device baseline expression when models are reachable
+    if (step.id === "center" && videoRef.current) {
+      import("face-api.js")
+        .then(async (faceapi) => {
+          if (!faceapi.nets.tinyFaceDetector.isLoaded) {
+            await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
+          }
+          if (!faceapi.nets.faceExpressionNet.isLoaded) {
+            await faceapi.nets.faceExpressionNet.loadFromUri("/models");
+          }
+          if (videoRef.current) {
+            const det = await faceapi
+              .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions())
+              .withFaceExpressions();
+            if (det?.expressions) saveFaceBaseline(det.expressions);
+          }
+        })
+        .catch(() => {
+          // Graceful fallback if models aren't loaded yet
+        });
+    }
 
     timerRef.current = setInterval(() => {
       tick++;

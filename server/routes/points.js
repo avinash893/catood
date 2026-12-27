@@ -8,11 +8,11 @@ const router = express.Router();
 router.get("/get", verifyToken, async (req, res) => {
   try {
     const userId = req.user.uid;
-    let record = await UserPoints.findOne({ userId });
-    if (!record) {
-      record = new UserPoints({ userId, points: 0 });
-      await record.save();
-    }
+    const record = await UserPoints.findOneAndUpdate(
+      { userId },
+      { $setOnInsert: { userId, points: 0 } },
+      { new: true, upsert: true }
+    );
     res.json({ points: record.points });
   } catch (err) {
     console.error("Error getting points:", err);
@@ -20,18 +20,25 @@ router.get("/get", verifyToken, async (req, res) => {
   }
 });
 
-// POST increment user's points
+// POST increment user's points (basic per-user cooldown prevents trivial spam)
+const lastIncrementByUser = new Map();
+const INCREMENT_COOLDOWN_MS = 8000;
+
 router.post("/increment", verifyToken, async (req, res) => {
   try {
     const userId = req.user.uid;
-    let record = await UserPoints.findOne({ userId });
-    if (!record) {
-      record = new UserPoints({ userId, points: 1 });
-    } else {
-      record.points += 1;
-      record.updatedAt = new Date();
+    const now = Date.now();
+    const last = lastIncrementByUser.get(userId) || 0;
+    if (now - last < INCREMENT_COOLDOWN_MS) {
+      return res.status(429).json({ error: "Please wait before claiming another battle win." });
     }
-    await record.save();
+    lastIncrementByUser.set(userId, now);
+
+    const record = await UserPoints.findOneAndUpdate(
+      { userId },
+      { $inc: { points: 1 }, $set: { updatedAt: new Date() } },
+      { new: true, upsert: true }
+    );
     res.json({ points: record.points });
   } catch (err) {
     console.error("Error incrementing points:", err);
@@ -39,18 +46,23 @@ router.post("/increment", verifyToken, async (req, res) => {
   }
 });
 
-// POST deduct user's points
+// POST deduct user's points (strictly positive integer + atomic conditional update)
 router.post("/deduct", verifyToken, async (req, res) => {
   try {
     const userId = req.user.uid;
-    const amount = parseInt(req.body.amount) || 2;
-    let record = await UserPoints.findOne({ userId });
-    if (!record || record.points < amount) {
+    const amount = req.body?.amount === undefined ? 2 : Number(req.body.amount);
+    if (!Number.isInteger(amount) || amount <= 0 || amount > 1000) {
+      return res.status(400).json({ error: "Invalid deduction amount" });
+    }
+
+    const record = await UserPoints.findOneAndUpdate(
+      { userId, points: { $gte: amount } },
+      { $inc: { points: -amount }, $set: { updatedAt: new Date() } },
+      { new: true }
+    );
+    if (!record) {
       return res.status(400).json({ error: "Insufficient points" });
     }
-    record.points -= amount;
-    record.updatedAt = new Date();
-    await record.save();
     res.json({ points: record.points });
   } catch (err) {
     console.error("Error deducting points:", err);

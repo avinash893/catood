@@ -2,6 +2,13 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import io from "socket.io-client";
 import axios from "axios";
 import { auth, signInWithGoogle } from "../firebase";
+import {
+  loadVibeProfile,
+  averageExpressions,
+  getArchetype,
+  recordBattle,
+  buildBattleTip,
+} from "../utils/vibeProfile";
 import "./VideoChatSection.css";
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || window.location.origin;
@@ -53,44 +60,35 @@ async function ensureFaceApi() {
 /* ===================================================
    SCORING ALGORITHM — expression → score out of 10
 =================================================== */
-function computeMockScore(expressions) {
+function computeMockScore(expressions, baseline = null) {
   if (!expressions) {
-    const jaw = parseFloat((Math.random() * 3 + 6).toFixed(1));
-    const aura = parseFloat((Math.random() * 3 + 6).toFixed(1));
-    const eye = parseFloat((Math.random() * 3 + 6).toFixed(1));
-    const overall = parseFloat(((jaw + aura + eye) / 3).toFixed(1));
-    return { overall, jaw, aura, eye };
+    return { overall: 5.0, jaw: 5.0, aura: 5.0, eye: 5.0, fallback: true };
   }
 
-  const {
-    happy = 0,
-    surprised = 0,
-    neutral = 0,
-    angry = 0,
-    disgusted = 0,
-    fearful = 0,
-    sad = 0,
-  } = expressions;
+  const adj = (k) => Math.max(0, (expressions[k] || 0) - (baseline?.[k] || 0) * 0.25);
 
-  // Jawline (Mewing / Focus) — Neutral and focused state increases sharpness
-  const jawRaw = neutral * 4 + angry * 2 - happy * 2 - sad * 1.5;
-  const jawNorm = Math.min(Math.max(jawRaw * 10, 0), 9);
-  const jaw = parseFloat((Math.max(3, jawNorm) + (Math.random() * 0.8 - 0.4) + 1).toFixed(1));
+  const happy = expressions.happy || 0;
+  const surprised = expressions.surprised || 0;
+  const neutral = adj("neutral") + (expressions.neutral || 0) * 0.35;
+  const angry = expressions.angry || 0;
+  const fearful = expressions.fearful || 0;
+  const sad = expressions.sad || 0;
 
-  // Aura (Charisma / Presence) — Expressive confidence vs fearful/sad
-  const auraRaw = happy * 3.5 + neutral * 2.5 + surprised * 1.5 - fearful * 4 - sad * 3;
-  const auraNorm = Math.min(Math.max(auraRaw * 10, 0), 9);
-  const aura = parseFloat((Math.max(3, auraNorm) + (Math.random() * 0.8 - 0.4) + 1).toFixed(1));
+  // Deterministic expression-weighted scoring (1.0 - 10.0)
+  const clamp = (v) => parseFloat(Math.min(10, Math.max(1, v)).toFixed(1));
 
-  // Eye Focus (Hunter Eyes / Glare) — Sharp gaze, slight angry focus or high neutral
-  const eyeRaw = neutral * 3.5 + angry * 3 - surprised * 3 - fearful * 4;
-  const eyeNorm = Math.min(Math.max(eyeRaw * 10, 0), 9);
-  const eye = parseFloat((Math.max(3, eyeNorm) + (Math.random() * 0.8 - 0.4) + 1).toFixed(1));
+  // Jawline / Composure — steady neutral focus
+  const jaw = clamp(4.5 + neutral * 4.2 + angry * 2.1 - happy * 0.8 - sad * 1.4);
 
-  // Overall Score — Weighted average + variance
-  const overall = parseFloat(Math.min(10, Math.max(1, ((jaw * 0.35 + aura * 0.35 + eye * 0.3) + (Math.random() * 0.4 - 0.2)))).toFixed(1));
+  // Aura / Presence — confident expression vs hesitant/sad
+  const aura = clamp(4.5 + happy * 4.4 + neutral * 2.0 + surprised * 1.8 - fearful * 3.0 - sad * 2.4);
 
-  return { overall, jaw, aura, eye };
+  // Eye Focus — sharp steady gaze
+  const eye = clamp(4.5 + neutral * 3.6 + angry * 3.2 - surprised * 1.5 - fearful * 2.8);
+
+  const overall = clamp(jaw * 0.35 + aura * 0.35 + eye * 0.3);
+
+  return { overall, jaw, aura, eye, fallback: false };
 }
 
 /* ===================================================
@@ -150,6 +148,8 @@ export default function VideoChatSection() {
   const [modelsLoading, setModelsLoading] = useState(false);
   const [isBattleActive, setIsBattleActive] = useState(false);
   const [mockTimeRemaining, setMockTimeRemaining] = useState(null);
+  const [vibeProfile, setVibeProfile] = useState(() => loadVibeProfile());
+  const [battleTip, setBattleTip] = useState("");
 
   /* ---- Refs ---- */
   const localVideoRef = useRef();
@@ -162,6 +162,8 @@ export default function VideoChatSection() {
   const myScoreRef = useRef(null);
   const partnerScoreRef = useRef(null);
   const faceapiRef = useRef(null);
+  const exprSamplesRef = useRef([]);
+  const lastAvgExprRef = useRef(null);
 
   /* ---- Sync socket ref ---- */
   useEffect(() => { socketRef.current = socket; }, [socket]);
@@ -209,6 +211,11 @@ export default function VideoChatSection() {
       setMockResult({ myScore: my, partnerScore: partner, winner });
       setMockPhase("result");
 
+      // Update tiny local personalized vibe/battle AI profile
+      const updatedProfile = recordBattle(my, lastAvgExprRef.current, winner);
+      setVibeProfile(updatedProfile);
+      setBattleTip(buildBattleTip(my, winner, updatedProfile));
+
       if (winner === "you") {
         setMyPoints((p) => p + 1);
         if (auth.currentUser) {
@@ -241,23 +248,23 @@ export default function VideoChatSection() {
   const scanAndEmitScore = useCallback(async () => {
     const faceapi = faceapiRef.current;
     const videoEl = localVideoRef.current;
-    let scoreObj = null;
+    let avgExpr = averageExpressions(exprSamplesRef.current);
 
-    if (faceapi && videoEl && modelsReady) {
+    if (!avgExpr && faceapi && videoEl && modelsReady) {
       try {
         const detection = await faceapi
           .detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions())
           .withFaceExpressions();
-
-        scoreObj = computeMockScore(detection?.expressions);
+        avgExpr = detection?.expressions || null;
       } catch (err) {
-        console.warn("Face detection failed, using fallback score:", err);
+        console.warn("Face detection failed, using neutral fallback:", err);
       }
     }
 
-    if (!scoreObj) {
-      scoreObj = computeMockScore(null);
-    }
+    lastAvgExprRef.current = avgExpr;
+    const currentProfile = loadVibeProfile();
+    const scoreObj = computeMockScore(avgExpr, currentProfile.baseline);
+    exprSamplesRef.current = [];
 
     myScoreRef.current = scoreObj;
 
@@ -277,9 +284,31 @@ export default function VideoChatSection() {
      COUNTDOWN HANDLERS
   ========================= */
   const onCountdownFinish = useCallback(() => {
+    exprSamplesRef.current = [];
     setMockPhase("scanning");
     setMockTimeRemaining(7);
   }, []);
+
+  /* ---- Sample expressions continuously during the 7s battle window ---- */
+  useEffect(() => {
+    if (mockPhase !== "scanning" || !modelsReady) return;
+    let cancelled = false;
+    const interval = setInterval(async () => {
+      if (cancelled || !faceapiRef.current || !localVideoRef.current) return;
+      try {
+        const det = await faceapiRef.current
+          .detectSingleFace(localVideoRef.current, new faceapiRef.current.TinyFaceDetectorOptions())
+          .withFaceExpressions();
+        if (det?.expressions) exprSamplesRef.current.push(det.expressions);
+      } catch {
+        // Ignore single-frame detection errors
+      }
+    }, 700);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [mockPhase, modelsReady]);
 
   /* ---- Manage 7-second active Mock Battle timer ---- */
   useEffect(() => {
@@ -522,7 +551,7 @@ export default function VideoChatSection() {
 
     const newSocket = io(SERVER_URL, {
       transports: ["websocket"],
-      secure: true,
+      secure: SERVER_URL.startsWith("https://"),
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
@@ -774,6 +803,14 @@ export default function VideoChatSection() {
                 </div>
               </div>
             </div>
+            {battleTip && (
+              <p className="result-hint" style={{ fontWeight: 600, opacity: 0.95 }}>
+                🧠 {battleTip}
+              </p>
+            )}
+            <p className="result-hint">
+              {getArchetype(vibeProfile)} • W:{vibeProfile.wins} L:{vibeProfile.losses} • Avg:{vibeProfile.avgOverall || myScore.overall}
+            </p>
             <p className="result-hint">Result closes automatically…</p>
           </div>
         </div>

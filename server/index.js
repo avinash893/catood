@@ -17,7 +17,11 @@ const app = express();
    MIDDLEWARE
 ================================ */
 
-app.use(cors({ origin: "*", methods: ["GET", "POST", "DELETE", "PUT"] }));
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)
+  : true;
+
+app.use(cors({ origin: ALLOWED_ORIGINS, methods: ["GET", "POST", "DELETE", "PUT"] }));
 app.use(express.json());
 app.use("/memes", express.static("server/memes"));
 app.use("/memes", memeRoutes);
